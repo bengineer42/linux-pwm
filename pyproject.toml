@@ -1,0 +1,87 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "linux-pwm"
+description = "Hardware PWM on Linux via sysfs"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "Bengineer" }]
+dynamic = ["version"]
+
+# Pure stdlib. The whole library is os.open/pread/pwrite against /sys/class/pwm,
+# so there is nothing to depend on and nothing to compile.
+dependencies = []
+
+keywords = [
+    "pwm",
+    "sysfs",
+    "raspberry-pi",
+    "hardware-pwm",
+    "gpio",
+    "embedded",
+    "servo",
+    "motor",
+    "linux",
+]
+
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Embedded Systems",
+    "Topic :: System :: Hardware",
+    "Typing :: Typed",
+]
+
+# TODO: replace with the real repository before the first upload. PyPI renders
+# these as the sidebar links on the project page.
+[project.urls]
+Homepage = "https://github.com/bengineer42/linux-pwm"
+Repository = "https://github.com/bengineer42/linux-pwm"
+Issues = "https://github.com/bengineer42/linux-pwm/issues"
+
+[tool.hatch.version]
+path = "src/linux_pwm/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/linux_pwm"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "LICENSE", "pyproject.toml"]
+
+[dependency-groups]
+dev = ["pytest>=8.0", "mypy>=1.13", "ruff>=0.8"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "W",   # pycodestyle
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # bugbear
+    "UP",  # pyupgrade
+    "SIM", # simplify
+    "RUF",
+]
+
+[tool.mypy]
+mypy_path = "src"
+packages = ["linux_pwm"]
+strict = true
+warn_unreachable = true
