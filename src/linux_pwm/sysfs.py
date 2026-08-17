@@ -137,12 +137,20 @@ def duty_ratio_to_pulse_ns(period_ns: int, duty_ratio: float) -> int:
     return int(period_ns * duty_ratio)
 
 
-def pwm_signal_to_timings(frequency: float, duty_cycle: float) -> tuple[int, int]:
+def frequency_to_period_ns(frequency: float) -> int:
     if frequency <= 0:
         raise ValueError("Frequency must be greater than 0")
-    if not (0.0 <= duty_cycle <= 100.0):
-        raise ValueError("Duty cycle must be between 0 and 100")
-    period_ns = int(1e9 / frequency)
+    return int(1e9 / frequency)
+
+
+def pwm_ratio_to_timings(frequency: float, duty_ratio: float) -> tuple[int, int]:
+    period_ns = frequency_to_period_ns(frequency)
+    pulse_ns = duty_ratio_to_pulse_ns(period_ns, duty_ratio)
+    return period_ns, pulse_ns
+
+
+def pwm_signal_to_timings(frequency: float, duty_cycle: float) -> tuple[int, int]:
+    period_ns = frequency_to_period_ns(frequency)
     pulse_ns = duty_cycle_to_pulse_ns(period_ns, duty_cycle)
     return period_ns, pulse_ns
 
@@ -313,6 +321,10 @@ class PWMChannel:
         self.set_signal(frequency, duty_cycle)
         self.enable()
 
+    def start_with_ratio(self, frequency: float, duty_ratio: float = 0.0) -> None:
+        self.set_signal(frequency, duty_ratio * 100.0)
+        self.enable()
+
     def start_with_timings(self, period_ns: int, pulse_ns: int) -> None:
         self.set_timings(period_ns, pulse_ns)
         self.enable()
@@ -322,11 +334,16 @@ class PWMChannel:
         self.disable()
 
     def set_signal(self, frequency: float, duty_cycle: float) -> None:
+        period_ns, pulse_ns = pwm_signal_to_timings(frequency, duty_cycle)
+        self._set_timings(period_ns, pulse_ns)
+
+    def set_signal_with_ratio(self, frequency: float, duty_ratio: float) -> None:
         if frequency <= 0.0:
             raise ValueError("Frequency must be greater than 0 Hz")
-        if not (0.0 <= duty_cycle <= 100.0):
-            raise ValueError("Duty cycle must be between 0 and 100")
-        period_ns, pulse_ns = pwm_signal_to_timings(frequency, duty_cycle)
+        if not (0.0 <= duty_ratio <= 1.0):
+            raise ValueError("Duty ratio must be between 0 and 1")
+        period_ns = int(1e9 / frequency)
+        pulse_ns = duty_ratio_to_pulse_ns(period_ns, duty_ratio)
         self._set_timings(period_ns, pulse_ns)
 
     def set_timings(self, period_ns: int, pulse_ns: int) -> None:
